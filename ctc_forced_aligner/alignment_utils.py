@@ -172,7 +172,7 @@ def generate_emissions(
     if context > 0:
         emissions = emissions[
             :,
-            time_to_frame(context_length) : -time_to_frame(context_length) + 1,
+            time_to_frame(context_length) : -time_to_frame(context_length),
         ]  # removing the context
     emissions = emissions.flatten(0, 1)
 
@@ -185,7 +185,7 @@ def generate_emissions(
     )  # adding a star token dimension
     stride = float(audio_waveform.size(0) * 1000 / emissions.size(0) / SAMPLING_FREQ)
 
-    return emissions, math.ceil(stride)
+    return emissions, stride
 
 
 def forced_align(

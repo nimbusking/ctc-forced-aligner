@@ -15,6 +15,9 @@ requires-python = ">= 3.10"
 version = {attr = "ctc_forced_aligner.__version__"}
 dependencies = {file = ["requirements.txt"]}
 
+[tool.setuptools.packages.find]
+include = ["ctc_forced_aligner*"]
+
 [project.optional-dependencies]
 dev = ["ruff", "pre-commit", "pytest==7.*", "torchaudio"]
 

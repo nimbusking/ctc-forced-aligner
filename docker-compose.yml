@@ -1,0 +1,19 @@
+services:
+  ctc-aligner:
+    build: .
+    container_name: ctc-aligner-api
+    ports:
+      - "8100:8000"
+    volumes:
+      - ./logs:/app/logs
+    environment:
+      - LOG_FILE=/app/logs/app.log
+    restart: always
+    # If you have NVIDIA GPU and want to use it in Docker, uncomment the following:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]

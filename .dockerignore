@@ -1,0 +1,15 @@
+.git
+.github
+.idea
+.venv
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+*.so
+.DS_Store
+logs
+*.log
+ctc_forced_aligner.egg-info
+dist
+build
