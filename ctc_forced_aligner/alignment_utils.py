@@ -166,7 +166,8 @@ def generate_emissions(
         for i in range(0, input_tensor.size(0), batch_size):
             input_batch = input_tensor[i : i + batch_size]
             emissions_ = model(input_batch).logits
-            emissions_arr.append(emissions_)
+            # 关键：算完立刻搬回 CPU，释放 GPU 空间
+            emissions_arr.append(emissions_.cpu())
 
     emissions = torch.cat(emissions_arr, dim=0)
     if context > 0:
@@ -286,7 +287,9 @@ def load_alignment_model(
     attn_implementation: str = None,
     dtype: torch.dtype = torch.float32,
 ):
-    model = AutoModelForCTC.from_pretrained(model_path, dtype=dtype).to(device).eval()
+    model = AutoModelForCTC.from_pretrained(
+        model_path, attn_implementation=attn_implementation, torch_dtype=dtype
+    ).to(device).eval()
     tokenizer = AutoTokenizer.from_pretrained(model_path, word_delimiter_token=None)
 
     return model, tokenizer

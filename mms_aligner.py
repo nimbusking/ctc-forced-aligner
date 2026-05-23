@@ -40,9 +40,10 @@ def align_1_hour_audio(audio_path, script_path, output_srt, device="cpu"):
     
     print(f"1. 正在初始化 MMS 强制对齐引擎 (当前硬件: {device})...")
 
-    # 加载模型，GPU 使用 float16 提高速度并减少显存占用
+    # 加载模型，GPU 使用 float16 提高速度并减少显存占用，并启用 sdpa 加速注意力机制
     alignment_model, alignment_tokenizer = load_alignment_model(
         device,
+        attn_implementation="sdpa" if device == "cuda" else "eager",
         dtype=torch.float16 if device == "cuda" else torch.float32,
     )
 
@@ -50,9 +51,9 @@ def align_1_hour_audio(audio_path, script_path, output_srt, device="cpu"):
     audio_waveform = load_audio(audio_path, alignment_model.dtype, alignment_model.device)
 
     print(f"3. 正在批量提取声学特征 (Device: {device})...")
-    # batch_size=16 能够稳定处理 1 小时音频，若显存/内存吃紧可调小至 8
+    # RTX 4080 (16GB) 建议 batch_size 设为 24，以确保中间变量不挤爆显存
     emissions, stride = generate_emissions(
-        alignment_model, audio_waveform, batch_size=16
+        alignment_model, audio_waveform, batch_size=24
     )
 
     print("4. 正在处理你的小说原稿...")
@@ -124,9 +125,9 @@ if __name__ == "__main__":
     # ========================================
     # 在这里配置你的运行参数
     # ========================================
-    AUDIO_FILE = "G:\\Develop\\pyworkspace\\funasr\\funasr测试.wav"  # 你的配音音频路径
-    SCRIPT_FILE = "G:\\Develop\\pyworkspace\\funasr\\funasr测试.txt"  # 你的原稿路径
-    OUTPUT_SRT = "final_perfect2.srt"  # 输出的字幕文件名
+    AUDIO_FILE = "E:\\Profiles\\Documents\\Obsidian Vault\\Discipline\\影视创作\\沧海小说解读\\第六期视频稿\\沧海第六期整合音频.wav"  # 你的配音音频路径
+    SCRIPT_FILE = "E:\\Profiles\\Documents\\Obsidian Vault\\Discipline\\影视创作\\沧海小说解读\\第六期视频稿\\第六期视频稿_字幕清洗稿.txt"  # 你的原稿路径
+    OUTPUT_SRT = "E:\\Profiles\\Documents\\Obsidian Vault\\Discipline\\影视创作\\沧海小说解读\\第六期视频稿\\沧海第六期整合音频2.srt"  # 输出的字幕文件名
     
     # 选择运行设备: "cuda" (NVIDIA 显卡加速) 或 "cpu"
     DEVICE = "cuda" if torch.cuda.is_available() else "cpu" 

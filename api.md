@@ -82,6 +82,62 @@ if __name__ == "__main__":
 
 ---
 
-## 4. 日志与维护
-- **日志归档**：日志文件 `app.log` 在达到 10MB 时会自动归档，最多保留 5 个备份。
-- **健康检查**：访问 `GET /health` 可以查看服务状态及运行设备 (CPU/CUDA)。
+## 5. 性能优化与环境配置指南 (针对 NVIDIA GPU)
+
+为了在本地或服务器上充分利用 NVIDIA GPU (如 RTX 4080) 的性能处理长音频，请参考以下配置与优化记录。
+
+### 5.1 安装支持 CUDA 的 PyTorch
+
+如果程序提示 `CUDA available: False` 或自动回退至 CPU 运行，通常是因为安装了纯 CPU 版本的 PyTorch。
+
+**步骤：**
+1. 检查显卡驱动及支持的最高 CUDA 版本：
+   ```bash
+   nvidia-smi
+   ```
+2. 卸载当前的 PyTorch：
+   ```bash
+   pip uninstall torch torchvision torchaudio -y
+   ```
+3. 根据驱动支持的版本安装对应的 CUDA 版 PyTorch (推荐 CUDA 12.1 或 12.4)：
+   ```bash
+   # 安装支持 CUDA 12.4 的版本 (适合较新的显卡如 RTX 40 系列)
+   pip install torch --index-url https://download.pytorch.org/whl/cu124
+   ```
+4. 验证安装：
+   ```python
+   import torch
+   print("CUDA available:", torch.cuda.is_available())
+   print("Device:", torch.cuda.get_device_name(0) if torch.cuda.is_available() else "None")
+   ```
+
+### 5.2 针对大显存显卡 (如 RTX 4080 16GB) 的代码优化
+
+在处理诸如 1 小时长的音频时，必须平衡计算速度与显存 (VRAM) 占用。如果显存溢出到共享系统内存，速度会断崖式下降。
+
+#### 1. 修复数据类型 (dtype) 加载 Bug
+**文件**: `ctc_forced_aligner/alignment_utils.py`
+**问题**: 底层库使用 `transformers` 加载模型时，错误传递了 `dtype` 参数，导致 `float16` 声明失效，模型依然以 `float32` 加载，浪费一倍显存并拖慢速度。
+**修复**: 将 `dtype=dtype` 更改为正确的 `torch_dtype=dtype`。
+
+#### 2. 启用 Flash Attention (SDPA)
+**文件**: `mms_aligner.py` (或 `app.py`)
+**优化**: RTX 40 系列支持硬件级注意力机制加速。在 `load_alignment_model` 时传入 `attn_implementation="sdpa"`，显著提升 Transformer 推理速度。
+
+#### 3. 平衡 Batch Size 避免显存溢出
+**文件**: `mms_aligner.py` (或 `app.py`)
+**优化**: 将 `generate_emissions` 中的 `batch_size` 调整为显卡能完全吃下的数值 (例如针对 16GB 显存，设为 `12` 或 `24`)。**切忌设置过高**(如 64)，否则中间激活值会撑爆显存，迫使显卡借用极慢的系统内存。
+**运行效果**: 一小时左右的wav音频，1300行左右的字幕锚点，运行时间不超过1分钟，显存占用率大概在80%左右
+
+#### 4. 显存即时回收策略
+**文件**: `ctc_forced_aligner/alignment_utils.py` 中的 `generate_emissions` 函数
+**问题**: 原代码将所有批次 (Batch) 的计算结果一直堆积在显存中，导致长音频后期显存爆炸。
+**修复**: 在推理循环中，算完一个批次后立即将其移回 CPU 内存。
+```python
+    with torch.inference_mode():
+        for i in range(0, input_tensor.size(0), batch_size):
+            input_batch = input_tensor[i : i + batch_size]
+            emissions_ = model(input_batch).logits
+            # 关键：算完立刻搬回 CPU，释放 GPU 空间
+            emissions_arr.append(emissions_.cpu())
+```
