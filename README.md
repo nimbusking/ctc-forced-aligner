@@ -1,102 +1,84 @@
-<h1 align="center">Forced Alignment with Hugging Face CTC Models</h1>
-
-[![FreePalestine.Dev](https://freepalestine.dev/header/1)](https://freepalestine.dev)
-
-
 <p align="center">
-  <a href="https://github.com/MahmoudAshraf97/ctc-forced-aligner/actions/workflows/test_build.yml">
-    <img src="https://github.com/MahmoudAshraf97/ctc-forced-aligner/actions/workflows/CI.yml/badge.svg"
-         alt="Build Status">
-  </a>
-  <a href="https://github.com/MahmoudAshraf97/ctc-forced-aligner/stargazers">
-    <img src="https://img.shields.io/github/stars/MahmoudAshraf97/ctc-forced-aligner.svg?colorA=orange&colorB=orange&logo=github"
-         alt="GitHub stars">
-  </a>
-  <a href="https://github.com/MahmoudAshraf97/ctc-forced-aligner/issues">
-        <img src="https://img.shields.io/github/issues/MahmoudAshraf97/ctc-forced-aligner.svg"
-             alt="GitHub issues">
-  </a>
-  <a href="https://github.com/MahmoudAshraf97/ctc-forced-aligner/blob/main/LICENSE">
-        <img src="https://img.shields.io/github/license/MahmoudAshraf97/ctc-forced-aligner.svg"
-             alt="GitHub license">
-  </a>
-  <a href="https://twitter.com/intent/tweet?text=&url=https%3A%2F%2Fgithub.com%2FMahmoudAshraf97%2Fctc-forced-aligner">
-  <img src="https://img.shields.io/twitter/url/https/github.com/MahmoudAshraf97/ctc-forced-aligner.svg?style=social" alt="Twitter">
-  </a> 
-  </a>
- 
+  <a href="./README.md">中文</a> |
+  <a href="./README_en.md">English</a>
 </p>
 
-<img src="https://github.blog/wp-content/uploads/2020/09/github-stars-logo_Color.png" alt="drawing" width="25"/> **Please, star the project on github (see top-right corner) if you appreciate my contribution to the community!**
+<h1 align="center">使用 Hugging Face CTC 模型进行强制对齐</h1>
 
-This Python package provides an efficient way to perform forced alignment between text and audio using Hugging Face's pretrained models. It leverages the power of Wav2Vec2, HuBERT, and MMS models for accurate alignment, making it a powerful tool for creating speech corpuses.
+<img src="https://github.blog/wp-content/uploads/2020/09/github-stars-logo_Color.png" alt="drawing" width="25"/> **如果您欣赏我对社区的贡献，请在 GitHub 上为该项目点亮星标（见右上角）！**
 
-### Features
-- **Atleast 5X less memory usage:** Improved implementation to use much less memory than TorchAudio forced alignment API.
-- **Wide range of language support:** Works with multiple languages including English, Arabic, Russian, German, and 1126 more languages.
-- **Flexibility in alignment granularity:** Choose between aligning on a sentence, word, or character level.
-- **Customizable alignment parameters:** Control the frequency of `<star>` token insertion, merge threshold for segment merging, and more.
-- **Integration with Hugging Face's models:** Leverage the power of pretrained Wav2Vec2, HuBERT, and MMS models for accurate alignment.
-- **GPU acceleration:** Utilize your GPU for faster inference.
-- **Output in JSON format:** Provides clear and structured alignment results for easy analysis and integration.
+这个 Python 包提供了一种使用 Hugging Face 预训练模型在文本和音频之间进行强制对齐的高效方法。它利用 Wav2Vec2、HuBERT 和 MMS 模型的力量进行精确对齐，使其成为创建语音语料库的强大工具。
+
+### 说明
+原始仓库，直接参考：https://github.com/MahmoudAshraf97/ctc-forced-aligner
+这个仓库是我个人针对影视后期剪辑过程中，需要使用的通过音频与文稿对齐后生成字幕功能而改进的功能。
+
+### 特性
+- **内存占用减少至少 5 倍：** 改进了实现，比 TorchAudio 强制对齐 API 占用更少的内存。
+- **广泛的语言支持：** 支持包括英语、阿拉伯语、俄语、德语在内的 1126 多种语言。
+- **灵活的对齐粒度：** 可选择在句子、单词或字符级别进行对齐。
+- **可自定义的对齐参数：** 控制 `<star>` 令牌插入频率、分段合并阈值等。
+- **与 Hugging Face 模型集成：** 利用预训练的 Wav2Vec2、HuBERT 和 MMS 模型进行精确对齐。
+- **GPU 加速：** 利用 GPU 进行更快的推理。
+- **JSON 格式输出：** 提供清晰且结构化的对齐结果，便于分析和集成。
 
 
-### Installation
-`FFMPEG` is needed as prerequisite to use
+### 安装
+需要先安装 `FFMPEG` 才能使用。
 
-#### Latest version from GitHub
+#### 从 GitHub 安装最新版本
 ```bash
 pip install git+https://github.com/MahmoudAshraf97/ctc-forced-aligner.git
 ```
-#### Installing locally from source
+#### 从源码本地安装
 ```bash
 git clone https://github.com/MahmoudAshraf97/ctc-forced-aligner.git
 cd ctc-forced-aligner
 pip install -e .[dev]
 ```
 
-### Usage
+### 使用方法
 
 ```bash
 ctc-forced-aligner --audio_path "path/to/audio.wav" --text_path "path/to/text.txt" --language "eng" --romanize
 ```
 
 <details>
-<summary>Terminal Usage</summary>
+<summary>命令行用法</summary>
 
 
-### Arguments
+### 参数
 
-| Argument | Description | Default |
+| 参数 | 描述 | 默认值 |
 |---|---|---|
-| `--audio_path` | Path to the audio file | Required |
-| `--text_path` | Path to the text file | Required |
-| `--language` | Language in ISO 639-3 code | Required |
-| `--romanize` | Enable romanization for non-latin scripts or for multilingual models regardless of the language, required when using the default model| False |
-| `--split_size` | Alignment granularity: "sentence", "word", or "char" | "word" |
-| `--star_frequency` | Frequency of `<star>` token: "segment" or "edges" | "edges" |
-| `--merge_threshold` | Merge threshold for segment merging | 0.00 |
-| `--alignment_model` | Name of the alignment model | [MahmoudAshraf/mms-300m-1130-forced-aligner](https://huggingface.co/MahmoudAshraf/mms-300m-1130-forced-aligner) |
-| `--compute_dtype` | Compute dtype for inference | "float32" |
-| `--batch_size` | Batch size for inference | 4 |
-| `--window_size` | Window size in seconds for audio chunking | 30 |
-| `--context_size` | Overlap between chunks in seconds | 2 |
-| `--attn_implementation` | Attention implementation | "eager" |
-| `--device` | Device to use for inference: "cuda" or "cpu" | "cuda" if available, else "cpu" |
+| `--audio_path` | 音频文件路径 | 必填 |
+| `--text_path` | 文本文件路径 | 必填 |
+| `--language` | ISO 639-3 语言代码 | 必填 |
+| `--romanize` | 对非拉丁脚本或多语言模型启用罗马化（无论何种语言），使用默认模型时必填 | False |
+| `--split_size` | 对齐粒度："sentence"、"word" 或 "char" | "word" |
+| `--star_frequency` | `<star>` 令牌频率："segment" 或 "edges" | "edges" |
+| `--merge_threshold` | 分段合并的合并阈值 | 0.00 |
+| `--alignment_model` | 对齐模型的名称 | [MahmoudAshraf/mms-300m-1130-forced-aligner](https://huggingface.co/MahmoudAshraf/mms-300m-1130-forced-aligner) |
+| `--compute_dtype` | 推理的计算数据类型 | "float32" |
+| `--batch_size` | 推理的批次大小 | 4 |
+| `--window_size` | 音频分块的窗口大小（秒） | 30 |
+| `--context_size` | 分块之间的重叠大小（秒） | 2 |
+| `--attn_implementation` | 注意力机制实现 | "eager" |
+| `--device` | 推理使用的设备："cuda" 或 "cpu" | 如果可用则为 "cuda"，否则为 "cpu" |
 
-### Examples
+### 示例
 
 ```bash
-# Align an English audio file with the text file
+# 将英语音频文件与文本文件对齐
 ctc-forced-aligner --audio_path "english_audio.wav" --text_path "english_text.txt" --language "eng" --romanize
 
-# Align a Russian audio file with romanized text
+# 将俄语音频文件与罗马化文本对齐
 ctc-forced-aligner --audio_path "russian_audio.wav" --text_path "russian_text.txt" --language "rus" --romanize
 
-# Align on a sentence level
+# 在句子级别进行对齐
 ctc-forced-aligner --audio_path "audio.wav" --text_path "text.txt" --language "eng" --split_size "sentence" --romanize
 
-# Align using a model with native vocabulary
+# 使用具有原生词汇表的模型进行对齐
 ctc-forced-aligner --audio_path "audio.wav" --text_path "text.txt" --language "ara" --alignment_model "jonatasgrosman/wav2vec2-large-xlsr-53-arabic"
 ```
 
@@ -104,9 +86,9 @@ ctc-forced-aligner --audio_path "audio.wav" --text_path "text.txt" --language "a
 
 
 <details>
-<summary>Python Usage</summary>
+<summary>Python 用法</summary>
   
-### Python Usage
+### Python 用法
 ```python
 import torch
 from ctc_forced_aligner import (
@@ -121,7 +103,7 @@ from ctc_forced_aligner import (
 
 audio_path = "your/audio/path"
 text_path = "your/text/path"
-language = "iso" # ISO-639-3 Language code
+language = "iso" # ISO-639-3 语言代码
 device = "cuda" if torch.cuda.is_available() else "cpu"
 batch_size = 16
 
@@ -161,14 +143,135 @@ word_timestamps = postprocess_results(text_starred, spans, stride, scores)
 
 </details>
 
-### Output
+### API 服务 (FastAPI)
 
-The alignment results will be saved to a file containing the following information in JSON format:
+这是一个基于 FastAPI 的强制对齐接口，支持将音频和文本进行精细对齐并生成 SRT 字幕。
 
-- **`text`:** The aligned text.
-- **`segments`:** A list of segments, each containing the start and end time of the corresponding text segment.
+#### 1. 快速部署 (Docker)
+
+##### 环境要求
+- Docker 和 Docker Compose
+- (可选) NVIDIA 显卡驱动及 NVIDIA Container Toolkit (用于 GPU 加速)
+
+##### 部署步骤
+1. 将本项目拷贝到服务器。
+2. 在项目根目录下执行：
+   ```bash
+   docker-compose up -d --build
+   ```
+3. 服务将启动在 `http://<服务器IP>:8000`。
+4. 日志将自动保存在项目目录下的 `logs/app.log` 中。
+
+#### 2. 接口定义
+
+##### 强制对齐接口
+- **URL**: `/align`
+- **Method**: `POST`
+- **Content-Type**: `multipart/form-data`
+
+###### 请求参数 (Form Data)
+| 参数名 | 类型 | 是否必选 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `audio` | File (bytes) | 是 | 音频文件 (支持 mp3, wav, m4a 等 ffmpeg 支持的格式) |
+| `text` | File (bytes) | 是 | 文本原稿文件 (UTF-8 编码) |
+| `language` | string | 否 | 语言标识，默认为 `cmn-script_hans` (简体中文) |
+
+###### 响应示例 (JSON)
+```json
+{
+  "status": "success",
+  "request_id": "550e8400-e29b-41d4-a716-446655440000",
+  "srt": "1\n00:00:01,200 --> 00:00:04,500\n这是第一句字幕内容\n\n2\n00:00:04,800 --> 00:00:08,100\n这是第二句字幕内容\n"
+}
+```
+
+#### 3. Python 客户端调用示例
+
+你可以使用以下代码从本地计算机远程调用该接口：
+
+```python
+import requests
+
+def remote_align(audio_path, text_path, api_url="http://<服务器IP>:8000/align"):
+    files = {
+        'audio': open(audio_path, 'rb'),
+        'text': open(text_path, 'rb')
+    }
+    data = {
+        'language': 'cmn-script_hans'
+    }
+    
+    print(f"正在发送请求到 {api_url}...")
+    response = requests.post(api_url, files=files, data=data)
+    
+    if response.status_code == 200:
+        result = response.json()
+        print("对齐成功！")
+        return result['srt']
+    else:
+        print(f"错误: {response.status_code}")
+        print(response.text)
+        return None
+
+if __name__ == "__main__":
+    SRT_CONTENT = remote_align("test.wav", "test.txt")
+    if SRT_CONTENT:
+        with open("output.srt", "w", encoding="utf-8") as f:
+            f.write(SRT_CONTENT)
+        print("字幕已保存为 output.srt")
+```
+
+---
+
+### 性能优化与环境配置指南 (针对 NVIDIA GPU)
+
+为了在本地或服务器上充分利用 NVIDIA GPU (如 RTX 4080) 的性能处理长音频，请参考以下配置与优化记录。
+
+#### 1. 安装支持 CUDA 的 PyTorch
+
+如果程序提示 `CUDA available: False` 或自动回退至 CPU 运行，通常是因为安装了纯 CPU 版本的 PyTorch。
+
+**步骤：**
+1. 检查显卡驱动及支持的最高 CUDA 版本：
+   ```bash
+   nvidia-smi
+   ```
+2. 卸载当前的 PyTorch：
+   ```bash
+   pip uninstall torch torchvision torchaudio -y
+   ```
+3. 根据驱动支持的版本安装对应的 CUDA 版 PyTorch (推荐 CUDA 12.1 或 12.4)：
+   ```bash
+   # 安装支持 CUDA 12.4 的版本 (适合较新的显卡如 RTX 40 系列)
+   pip install torch --index-url https://download.pytorch.org/whl/cu124
+   ```
+4. 验证安装：
+   ```python
+   import torch
+   print("CUDA available:", torch.cuda.is_available())
+   print("Device:", torch.cuda.get_device_name(0) if torch.cuda.is_available() else "None")
+   ```
+
+#### 2. 针对大显存显卡 (如 RTX 4080 16GB) 的代码优化
+
+在处理诸如 1 小时长的音频时，必须平衡计算速度与显存 (VRAM) 占用。如果显存溢出到共享系统内存，速度会断崖式下降。
+
+- **修复数据类型 (dtype) 加载 Bug**: 在 `ctc_forced_aligner/alignment_utils.py` 中，确保以 `torch_dtype=dtype` 加载模型，避免以 `float32` 加载导致显存浪费。
+- **启用 Flash Attention (SDPA)**: RTX 40 系列支持硬件级注意力机制加速。在 `load_alignment_model` 时传入 `attn_implementation="sdpa"`。
+- **平衡 Batch Size**: 对于 16GB 显存，推荐将 `batch_size` 设为 `12` 或 `24`。
+- **运行效果**: 一小时左右的 wav 音频，1300 行左右的字幕锚点，运行时间不超过 1 分钟，显存占用率在 80% 左右。
+- **显存即时回收策略**: 在推理循环中，算完一个批次后立即将其移回 CPU 内存 (`emissions_.cpu()`)，释放 GPU 空间。
+
+---
+
+### 输出
+
+对齐结果将保存为一个包含以下信息的 JSON 格式文件：
+
+- **`text`**：对齐的文本。
+- **`segments`**：分段列表，每个分段包含对应文本段的开始和结束时间。
 <details>
-<summary>JSON</summary>
+<summary>JSON 示例</summary>
 
 ```json
 {
@@ -236,15 +339,14 @@ The alignment results will be saved to a file containing the following informati
 
 
 
-### Contributing
+### 贡献
 
-Contributions are welcome! Please feel free to open an issue or submit a pull request.
+欢迎贡献！请随时开启 issue 或提交 pull request。
 
-### License
+### 许可证
 
-This project is licensed under the BSD License, note that the default model has CC-BY-NC 4.0 License, so make sure to use a different model for commercial usage.
+该项目根据 BSD 许可证授权。请注意，默认模型使用 CC-BY-NC 4.0 许可证，因此商业用途请确保使用不同的模型。
 
-### Acknowledgements
+### 致谢
 
-This project is based on the work of FAIR MMS team.
-
+该项目基于 FAIR MMS 团队的工作。
