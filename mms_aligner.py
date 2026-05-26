@@ -125,9 +125,9 @@ if __name__ == "__main__":
     # ========================================
     # 在这里配置你的运行参数
     # ========================================
-    AUDIO_FILE = "E:\\Profiles\\Documents\\Obsidian Vault\\Discipline\\影视创作\\沧海小说解读\\第六期视频稿\\沧海第六期整合音频.wav"  # 你的配音音频路径
-    SCRIPT_FILE = "E:\\Profiles\\Documents\\Obsidian Vault\\Discipline\\影视创作\\沧海小说解读\\第六期视频稿\\第六期视频稿_字幕清洗稿.txt"  # 你的原稿路径
-    OUTPUT_SRT = "E:\\Profiles\\Documents\\Obsidian Vault\\Discipline\\影视创作\\沧海小说解读\\第六期视频稿\\沧海第六期整合音频2.srt"  # 输出的字幕文件名
+    AUDIO_FILE = r"E:\Profiles\Documents\Obsidian Vault\Discipline\影视创作\沧海小说解读\第七期视频稿\沧海第七期整合音频.wav"  # 你的配音音频路径
+    SCRIPT_FILE = r"E:\Profiles\Documents\Obsidian Vault\Discipline\影视创作\沧海小说解读\第七期视频稿\第七期视频稿_字幕清洗稿.txt"  # 你的原稿路径
+    OUTPUT_SRT = r"E:\Profiles\Documents\Obsidian Vault\Discipline\影视创作\沧海小说解读\第七期视频稿\沧海第七期整合音频.srt"  # 输出的字幕文件名
     
     # 选择运行设备: "cuda" (NVIDIA 显卡加速) 或 "cpu"
     DEVICE = "cuda" if torch.cuda.is_available() else "cpu" 
