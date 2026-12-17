@@ -146,7 +146,15 @@ def normalize_uroman(text):
     return text.strip()
 
 
+# uroman 会把中文数字转成阿拉伯数字（一→1、十→10、〇→0），随后 normalize_uroman 只保留 a-z，
+# 这些字就变成空 token、没有读音可对齐：以它们开头的字幕行会提前出现（实测平均 0.75 秒，最多 3.9 秒）。
+# 先换成拼音再交给 uroman，只影响对齐，不影响输出的字幕文字。
+CN_NUM_PINYIN = {"〇": "ling", "零": "ling", "一": "yi", "二": "er", "三": "san", "四": "si", "五": "wu",
+                 "六": "liu", "七": "qi", "八": "ba", "九": "jiu", "十": "shi", "百": "bai", "千": "qian"}
+
+
 def get_uroman_tokens(norm_transcripts: list[str], iso=None):
+    norm_transcripts = ["".join(CN_NUM_PINYIN.get(c, c) for c in t) for t in norm_transcripts]
     outtexts = [
         uroman_instance.romanize_string(transcript, lcode=iso) for transcript in norm_transcripts
     ]
